@@ -22,6 +22,7 @@ Exemplo:
 """
 
 import argparse
+import shutil
 import subprocess
 import sys
 import os
@@ -37,8 +38,26 @@ def parse_args():
     return p.parse_args()
 
 
+def check_dependencies():
+    missing = []
+    if shutil.which("yt-dlp") is None:
+        missing.append("yt-dlp: python -m pip install yt-dlp")
+    if shutil.which("ffmpeg") is None:
+        if sys.platform == "win32":
+            install = "winget install ffmpeg"
+        elif sys.platform == "darwin":
+            install = "brew install ffmpeg"
+        else:
+            install = "consulte o README (Debian/Ubuntu: sudo apt install ffmpeg)"
+        missing.append(f"ffmpeg: {install}")
+    if missing:
+        sys.exit("Programas não encontrados no PATH:\n" + "\n".join(missing)
+                 + "\nVeja a seção de instalação do README.")
+
+
 def main():
     args = parse_args()
+    check_dependencies()
     os.makedirs(args.pasta, exist_ok=True)
 
     nome = args.nome or "clip"
